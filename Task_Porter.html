@@ -1,0 +1,247 @@
+<!-- Ver. 1.4 -->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Task Porter</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="gov-banner" aria-hidden="true">
+        <span class="flag-stripe"></span>
+        <span class="flag-stripe"></span>
+        <span class="flag-stripe"></span>
+      </div>
+      <h1>Task Porter</h1>
+      <p class="tagline">Cause we have things to do</p>
+    </header>
+
+    <main class="container">
+      <section class="controls">
+        <button
+          class="btn btn-primary add-task-btn"
+          onclick="openNewTaskModal()"
+        >
+          + Add Task
+        </button>
+      </section>
+
+      <section class="csv-panel" aria-label="CSV import and export">
+        <button
+          id="csv-toggle"
+          class="csv-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="csv-body"
+        >
+          <span>CSV Import / Export</span>
+          <span class="csv-toggle-icon" aria-hidden="true">▸</span>
+        </button>
+        <div id="csv-body" class="csv-body" hidden>
+          <div class="csv-grid">
+            <div class="csv-import">
+              <label for="csv-input">Paste CSV data to import</label>
+              <textarea
+                id="csv-input"
+                placeholder='id,task,in_progress,completed,dev,tags&#10;,"Design homepage layout",false,false,"",""&#10;,"Write CSS styles",true,false,"Alice","Design|Urgent"'
+              ></textarea>
+              <div class="csv-actions">
+                <button class="btn btn-primary" onclick="importFromCSV()">
+                  Import CSV
+                </button>
+                <button class="btn btn-secondary" onclick="clearCSVInput()">
+                  Clear
+                </button>
+              </div>
+              <p class="hint">
+                Format: <code>id,task,in_progress,completed,dev,tags</code>.
+                Leave <code>id</code> blank for new tasks. Separate tags with
+                <code>|</code>.
+              </p>
+
+              <div class="file-upload">
+                <label for="csv-file-input">Or upload a CSV file</label>
+                <div
+                  id="csv-drop-zone"
+                  class="csv-drop-zone"
+                  role="button"
+                  tabindex="0"
+                  aria-label="Drop a CSV file here or click to upload"
+                >
+                  <span class="drop-zone-text"
+                    >Drop CSV file here or click to upload</span
+                  >
+                  <input
+                    type="file"
+                    id="csv-file-input"
+                    class="csv-file-input"
+                    accept=".csv,text/csv"
+                    aria-describedby="csv-file-hint"
+                  />
+                </div>
+                <div class="file-upload-info">
+                  <div class="file-upload-actions">
+                    <button
+                      id="csv-load-new"
+                      class="btn btn-primary"
+                      type="button"
+                      onclick="loadNewFromCSVFile()"
+                      disabled
+                    >
+                      Load New
+                    </button>
+                    <button
+                      id="csv-merge"
+                      class="btn btn-secondary"
+                      type="button"
+                      onclick="mergeCSVFile()"
+                      disabled
+                    >
+                      Merge
+                    </button>
+                  </div>
+                  <span id="csv-file-name" class="file-name"
+                    >No file selected</span
+                  >
+                </div>
+                <p id="csv-file-hint" class="hint">
+                  Load New replaces all tasks. Merge updates tasks with matching
+                  IDs and adds new ones.
+                </p>
+              </div>
+            </div>
+            <div class="csv-export">
+              <p>Download the current board as a CSV file.</p>
+              <button class="btn btn-secondary" onclick="exportToCSV()">
+                Export CSV
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="workflow" aria-label="Task columns">
+        <div
+          class="column"
+          id="todo"
+          ondrop="drop(event)"
+          ondragover="allowDrop(event)"
+          ondragleave="dragLeave(event)"
+        >
+          <h2>To‑Do <span class="count" id="todo-count">0</span></h2>
+          <div class="task-list" id="todo-list"></div>
+        </div>
+
+        <div
+          class="column"
+          id="inprogress"
+          ondrop="drop(event)"
+          ondragover="allowDrop(event)"
+          ondragleave="dragLeave(event)"
+        >
+          <h2>
+            In‑Progress <span class="count" id="inprogress-count">0</span>
+          </h2>
+          <div class="task-list" id="inprogress-list"></div>
+        </div>
+
+        <div
+          class="column"
+          id="completed"
+          ondrop="drop(event)"
+          ondragover="allowDrop(event)"
+          ondragleave="dragLeave(event)"
+        >
+          <h2>Completed <span class="count" id="completed-count">0</span></h2>
+          <div class="task-list" id="completed-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <div
+      id="modal-bg"
+      class="modal-bg"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="edit-title"
+    >
+      <div class="modal">
+        <h3 id="edit-title">Edit Task</h3>
+        <label for="modal-text">Task name</label>
+        <textarea id="modal-text"></textarea>
+        <label for="modal-tags">Tags (comma separated)</label>
+        <input type="text" id="modal-tags" placeholder="e.g. Design, Urgent" />
+        <div class="modal-actions">
+          <button class="btn btn-primary" onclick="saveModal()">Save</button>
+          <button class="btn btn-secondary" onclick="closeModal()">
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      id="newtask-bg"
+      class="modal-bg"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="new-title"
+    >
+      <div class="modal">
+        <h3 id="new-title">New Task</h3>
+        <label for="newtask-text">Task name</label>
+        <textarea id="newtask-text" placeholder="Enter task name..."></textarea>
+        <label for="newtask-tags">Tags (comma separated)</label>
+        <input type="text" id="newtask-tags" placeholder="e.g. Feature, Bug" />
+        <div class="modal-actions">
+          <button class="btn btn-primary" onclick="saveNewTask()">Add</button>
+          <button class="btn btn-secondary" onclick="closeNewTaskModal()">
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      id="merge-review-bg"
+      class="modal-bg"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="merge-review-title"
+    >
+      <div class="modal modal-wide">
+        <h3 id="merge-review-title">Review Removed Tasks</h3>
+        <p class="merge-review-desc">
+          The following tasks are not in the CSV file. Delete any you don't want
+          to keep, then proceed.
+        </p>
+        <div id="merge-review-list" class="merge-review-list"></div>
+        <div class="modal-actions">
+          <button
+            class="btn btn-secondary"
+            onclick="deleteAllMergeReviewItems()"
+          >
+            Delete All
+          </button>
+          <button class="btn btn-primary" onclick="proceedWithMerge()">
+            Proceed
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let tasks = [];
+    </script>
+    <script src="csv-utils.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>
