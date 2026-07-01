@@ -1,22 +1,28 @@
 # Task Porter
 
-A lightweight, browser-based task tracker. No build step, no dependencies — just open `Task_Porter.html` and start managing tasks.
+A lightweight, browser-based Kanban task board. No build step, no dependencies — just open `Task_Porter.html` and start managing tasks.
 
-## Features
+## Features at a Glance
 
-### Simple Task Workflow
+- **Three-column Kanban** — To-Do → In-Progress → Completed
+- **Drag-and-drop** task movement
+- **Edit in place** — click any task to rename, tag, or reassign
+- **CSV as source of truth** — plain, portable, human-readable, and machine-readable
+- **Import / Export / Merge** — move data in and out without lock-in
+- **Discrepancy detection** — review missing tasks before merging so nothing is lost
+- **Auto-persistence** — saved to `localStorage` between sessions
 
-Tasks move through three clear columns:
+## Why CSV?
 
-- **To-Do** — work that hasn't started
-- **In-Progress** — work that is actively being done
-- **Completed** — finished work
+Most task tools trap your data in a database you can't see. TaskPorter uses plain CSV as its source of truth — so your tasks are:
 
-Move tasks between columns by dragging and dropping. Click a task to edit its name and tags, or assign it to a team member.
+- **Human-readable** — open in any text editor, spreadsheet, or Git diff
+- **Agent-readable** — structured, predictable, no API keys needed
+- **Shareable** — drop the file on a network drive, sync it with Dropbox, commit it to Git, or let an agent poll it from a shared location
 
-### Human-Readable CSV File Format
+A task board that both you and a script can understand, without translation layers.
 
-All task data is stored in plain CSV so you can view, edit, and version-control it with any text editor or spreadsheet:
+## The Format
 
 ```csv
 id,task,in_progress,completed,dev,tags
@@ -25,26 +31,39 @@ id,task,in_progress,completed,dev,tags
 ,"Deploy to server",true,true,"Bob","Dev|Ops"
 ```
 
-- `id` — unique task identifier (leave blank when creating new tasks)
-- `task` — the task description
-- `in_progress` — `true` or `false`
-- `completed` — `true` or `false`
-- `dev` — assigned developer or owner
-- `tags` — pipe-separated list of tags, e.g. `Design|Urgent`
+| Column | Meaning |
+|--------|---------|
+| `id` | Unique identifier (blank = new task) |
+| `task` | Description |
+| `in_progress` | `true` / `false` |
+| `completed` | `true` / `false` |
+| `dev` | Assigned owner |
+| `tags` | Pipe-separated labels |
 
-### CSV Import, Export, and Merge
+Any agent, script, or spreadsheet can read this directly. No JSON parsing, no auth headers, no rate limits.
 
-The CSV panel supports several ways to move data in and out:
+## CSV Import, Export, and Merge
 
-- **Paste CSV data** directly into the import box and import it.
-- **Upload a CSV file** by selecting or dropping a file.
-- **Export the current board** to a dated CSV file.
-- **Load New** replaces the current board with the contents of the uploaded CSV.
-- **Merge** updates tasks that share the same `id` and adds any new tasks from the CSV.
+The CSV panel handles the boundary between the board and the file system:
 
-### Handles Discrepancies Between the Current List and CSV File
+- **Paste** CSV directly into the import box
+- **Upload** a file by selecting or dropping it
+- **Export** the current board to a dated CSV snapshot
+- **Load New** — replace the board with the contents of a CSV file
+- **Merge** — update existing tasks by `id` and add new ones
 
-When merging a CSV file, Task Porter detects tasks that exist on the board but are missing from the CSV. It shows those tasks in a review dialog so you can choose which ones to delete before the merge is applied. This makes it safe to keep the board and an external CSV file in sync without accidentally losing work.
+When merging, TaskPorter detects tasks that exist on the board but are missing from the CSV and shows them in a review dialog before you confirm. This makes it safe to keep the board and an external CSV file in sync without accidentally losing work.
+
+## Shared Workflows
+
+Because the data format is plain CSV, you can:
+
+- Keep `tasks.csv` in a Git repo and track history
+- Store it on a network share for a team to pull from
+- Let a cron job or agent append new tasks automatically
+- Review changes in a standard diff tool
+
+The board is just a view. The CSV is the contract.
 
 ## Running the Project
 
