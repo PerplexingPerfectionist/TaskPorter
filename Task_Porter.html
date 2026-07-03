@@ -1,184 +1,181 @@
-<!-- Ver. 1.4 -->
 <!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Task Porter</title>
-    <link rel="stylesheet" href="styles.css" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap"
-      rel="stylesheet"
-    />
+<html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Porter — Official Business</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="icon" type="image/x-icon" href="./favicon.svg">
   </head>
   <body>
-    <header class="site-header">
-      <div class="gov-banner" aria-hidden="true">
-        <span class="flag-stripe"></span>
-        <span class="flag-stripe"></span>
-        <span class="flag-stripe"></span>
+    <header class="banner" data-od-id="banner">
+      <div class="banner-left">
+        <div class="seal" aria-hidden="true" style="padding-top: 5px; width: 64px; height: 64px;">Official<br>Use</div>
+        <div>
+          <h1 class="banner-title">Task Porter</h1>
+          <div class="banner-subtitle">Department of Task Management • Form TP-42</div>
+        </div>
       </div>
-      <h1>Task Porter</h1>
-      <p class="tagline">Cause we have things to do</p>
+      <div class="banner-right">
+        <div class="doc-id">Doc ID: TP-2024-08-C</div>
+        <div class="classification">Confidential</div>
+      </div>
     </header>
 
-    <main class="container">
-      <section class="controls">
-        <button
-          class="btn btn-primary add-task-btn"
-          onclick="openNewTaskModal()"
-        >
-          + Add Task
-        </button>
-      </section>
+    <div class="app-shell sidebar-collapsed" id="app-shell">
+      <aside class="sidebar" id="sidebar" data-od-id="sidebar">
+        <div class="sidebar-header">
+          <button id="menu-toggle" class="gear-toggle" type="button" aria-label="Collapse menu" aria-expanded="true" aria-controls="sidebar-nav" data-od-id="sidebar-toggle">
+            <svg class="gear-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </button>
+          <span class="sidebar-title">Task Porter</span>
+        </div>
+        <nav id="sidebar-nav" class="sidebar-nav" data-od-id="sidebar-nav">
+          <a href="#" class="nav-link active" data-od-id="nav-board">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" stroke="currentColor" stroke-width="2" rx="1"></rect>
+              <rect x="14" y="3" width="7" height="7" stroke="currentColor" stroke-width="2" rx="1"></rect>
+              <rect x="14" y="14" width="7" height="7" stroke="currentColor" stroke-width="2" rx="1"></rect>
+              <rect x="3" y="14" width="7" height="7" stroke="currentColor" stroke-width="2" rx="1"></rect>
+            </svg>
+            <span class="nav-text">Board</span>
+          </a>
+          <a href="#csv-panel" class="nav-link" data-od-id="nav-csv">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+              <path d="M14 3v5h5M16 13H8M16 17H8M10 9H8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+            <span class="nav-text">CSV Tools</span>
+          </a>
+          <a href="#assignees" class="nav-link" data-od-id="nav-assignees">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+            <span class="nav-text">Assignees</span>
+          </a>
+          <a href="#settings" class="nav-link" data-od-id="nav-settings">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"></path>
+            </svg>
+            <span class="nav-text">Settings</span>
+          </a>
+        </nav>
+        <div class="sidebar-footer">
+          <span class="version">v2.0</span>
+        </div>
+      </aside>
 
-      <section class="csv-panel" aria-label="CSV import and export">
-        <button
-          id="csv-toggle"
-          class="csv-toggle"
-          type="button"
-          aria-expanded="false"
-          aria-controls="csv-body"
-        >
-          <span>CSV Import / Export</span>
-          <span class="csv-toggle-icon" aria-hidden="true">▸</span>
-        </button>
-        <div id="csv-body" class="csv-body" hidden>
-          <div class="csv-grid">
-            <div class="csv-import">
-              <label for="csv-input">Paste CSV data to import</label>
-              <textarea
-                id="csv-input"
-                placeholder='id,task,in_progress,completed,dev,tags&#10;,"Design homepage layout",false,false,"",""&#10;,"Write CSS styles",true,false,"Alice","Design|Urgent"'
-              ></textarea>
-              <div class="csv-actions">
-                <button class="btn btn-primary" onclick="importFromCSV()">
-                  Import CSV
-                </button>
-                <button class="btn btn-secondary" onclick="clearCSVInput()">
-                  Clear
-                </button>
-              </div>
-              <p class="hint">
-                Format: <code>id,task,in_progress,completed,dev,tags</code>.
-                Leave <code>id</code> blank for new tasks. Separate tags with
-                <code>|</code>.
-              </p>
-
-              <div class="file-upload">
-                <label for="csv-file-input">Or upload a CSV file</label>
-                <div
-                  id="csv-drop-zone"
-                  class="csv-drop-zone"
-                  role="button"
-                  tabindex="0"
-                  aria-label="Drop a CSV file here or click to upload"
-                >
-                  <span class="drop-zone-text"
-                    >Drop CSV file here or click to upload</span
-                  >
-                  <input
-                    type="file"
-                    id="csv-file-input"
-                    class="csv-file-input"
-                    accept=".csv,text/csv"
-                    aria-describedby="csv-file-hint"
-                  />
-                </div>
-                <div class="file-upload-info">
-                  <div class="file-upload-actions">
-                    <button
-                      id="csv-load-new"
-                      class="btn btn-primary"
-                      type="button"
-                      onclick="loadNewFromCSVFile()"
-                      disabled
-                    >
-                      Load New
+      <main class="workspace" id="workspace" data-od-id="workspace">
+        <section class="csv-panel collapsed" id="csv-panel" aria-label="CSV import and export" data-od-id="csv-panel">
+          <div class="csv-header" id="csv-header" data-od-id="csv-header">
+            <h3>CSV Import / Export</h3>
+            <button id="csv-toggle" class="csv-toggle" type="button" aria-expanded="true" aria-controls="csv-body" data-od-id="csv-toggle">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="18 15 12 9 6 15"></polyline>
+              </svg>
+            </button>
+          </div>
+          <div id="csv-body" class="csv-body">
+            <div class="csv-body-inner">
+              <div class="csv-grid">
+                <div class="csv-import">
+                  <label for="csv-input">Paste CSV data to import</label>
+                  <textarea id="csv-input" placeholder="id,task,in_progress,completed,assignee,tags
+,&quot;Design homepage layout&quot;,false,false,&quot;&quot;,&quot;&quot;
+,&quot;Write CSS styles&quot;,true,false,&quot;Alice&quot;,&quot;Design|Urgent&quot;"></textarea>
+                  <div class="csv-actions">
+                    <button class="btn btn-primary" onclick="importFromCSV()">
+                      Import CSV
                     </button>
-                    <button
-                      id="csv-merge"
-                      class="btn btn-secondary"
-                      type="button"
-                      onclick="mergeCSVFile()"
-                      disabled
-                    >
-                      Merge
+                    <button class="btn btn-secondary" onclick="clearCSVInput()">
+                      Clear
                     </button>
                   </div>
-                  <span id="csv-file-name" class="file-name"
-                    >No file selected</span
-                  >
+                  <p class="hint">
+                    Format:
+                    <code>id,task,in_progress,completed,assignee,tags</code>. Leave
+                    <code>id</code> blank for new tasks. Separate tags with
+                    <code>|</code>.
+                  </p>
+
+                  <div class="file-upload">
+                    <label for="csv-file-input">Or upload a CSV file</label>
+                    <div id="csv-drop-zone" class="csv-drop-zone" role="button" tabindex="0" aria-label="Drop a CSV file here or click to upload">
+                      <span class="drop-zone-text">Drop CSV file here or click to upload</span>
+                      <input type="file" id="csv-file-input" class="csv-file-input" accept=".csv,text/csv" aria-describedby="csv-file-hint">
+                    </div>
+                    <div class="file-upload-info">
+                      <div class="file-upload-actions">
+                        <button id="csv-load-new" class="btn btn-primary" type="button" onclick="loadNewFromCSVFile()" disabled="">
+                          Load New
+                        </button>
+                        <button id="csv-merge" class="btn btn-secondary" type="button" onclick="mergeCSVFile()" disabled="">
+                          Merge
+                        </button>
+                      </div>
+                      <span id="csv-file-name" class="file-name">No file selected</span>
+                    </div>
+                    <p id="csv-file-hint" class="hint">
+                      Load New replaces all tasks. Merge updates tasks with
+                      matching IDs and adds new ones.
+                    </p>
+                  </div>
                 </div>
-                <p id="csv-file-hint" class="hint">
-                  Load New replaces all tasks. Merge updates tasks with matching
-                  IDs and adds new ones.
-                </p>
+                <div class="csv-export">
+                  <p>Download the current board as a CSV file.</p>
+                  <button class="btn btn-secondary" onclick="exportToCSV()">
+                    Export CSV
+                  </button>
+                </div>
               </div>
             </div>
-            <div class="csv-export">
-              <p>Download the current board as a CSV file.</p>
-              <button class="btn btn-secondary" onclick="exportToCSV()">
-                Export CSV
-              </button>
-            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section class="workflow" aria-label="Task columns">
-        <div
-          class="column"
-          id="todo"
-          ondrop="drop(event)"
-          ondragover="allowDrop(event)"
-          ondragleave="dragLeave(event)"
-        >
-          <h2>To‑Do <span class="count" id="todo-count">0</span></h2>
-          <div class="task-list" id="todo-list"></div>
-        </div>
+        <section class="main-area" data-od-id="main-area">
+          <section class="controls" data-od-id="controls">
+            <button class="btn btn-primary add-task-btn" onclick="openNewTaskModal()" data-od-id="add-task-btn">
+              + Add Task
+            </button>
+          </section>
 
-        <div
-          class="column"
-          id="inprogress"
-          ondrop="drop(event)"
-          ondragover="allowDrop(event)"
-          ondragleave="dragLeave(event)"
-        >
-          <h2>
-            In‑Progress <span class="count" id="inprogress-count">0</span>
-          </h2>
-          <div class="task-list" id="inprogress-list"></div>
-        </div>
+          <h2 class="list-name-heading" id="list-name-heading">Task List</h2>
 
-        <div
-          class="column"
-          id="completed"
-          ondrop="drop(event)"
-          ondragover="allowDrop(event)"
-          ondragleave="dragLeave(event)"
-        >
-          <h2>Completed <span class="count" id="completed-count">0</span></h2>
-          <div class="task-list" id="completed-list"></div>
-        </div>
-      </section>
-    </main>
+          <section class="workflow" aria-label="Task columns" data-od-id="workflow">
+            <div class="column" id="todo" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)" data-od-id="column-todo">
+              <h2>To‑Do <span class="count" id="todo-count">0</span></h2>
+              <div class="task-list" id="todo-list"></div>
+            </div>
 
-    <div
-      id="modal-bg"
-      class="modal-bg"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="edit-title"
-    >
+            <div class="column" id="inprogress" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)" data-od-id="column-inprogress">
+              <h2>
+                In‑Progress <span class="count" id="inprogress-count">0</span>
+              </h2>
+              <div class="task-list" id="inprogress-list"></div>
+            </div>
+
+            <div class="column" id="completed" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)" data-od-id="column-completed">
+              <h2>Completed <span class="count" id="completed-count">0</span></h2>
+              <div class="task-list" id="completed-list"></div>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <div id="modal-bg" class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="edit-title">
       <div class="modal">
         <h3 id="edit-title">Edit Task</h3>
         <label for="modal-text">Task name</label>
         <textarea id="modal-text"></textarea>
         <label for="modal-tags">Tags (comma separated)</label>
-        <input type="text" id="modal-tags" placeholder="e.g. Design, Urgent" />
+        <input type="text" id="modal-tags" placeholder="e.g. Design, Urgent">
         <div class="modal-actions">
           <button class="btn btn-primary" onclick="saveModal()">Save</button>
           <button class="btn btn-secondary" onclick="closeModal()">
@@ -188,19 +185,13 @@
       </div>
     </div>
 
-    <div
-      id="newtask-bg"
-      class="modal-bg"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="new-title"
-    >
+    <div id="newtask-bg" class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="new-title">
       <div class="modal">
         <h3 id="new-title">New Task</h3>
         <label for="newtask-text">Task name</label>
         <textarea id="newtask-text" placeholder="Enter task name..."></textarea>
         <label for="newtask-tags">Tags (comma separated)</label>
-        <input type="text" id="newtask-tags" placeholder="e.g. Feature, Bug" />
+        <input type="text" id="newtask-tags" placeholder="e.g. Feature, Bug">
         <div class="modal-actions">
           <button class="btn btn-primary" onclick="saveNewTask()">Add</button>
           <button class="btn btn-secondary" onclick="closeNewTaskModal()">
@@ -210,13 +201,7 @@
       </div>
     </div>
 
-    <div
-      id="merge-review-bg"
-      class="modal-bg"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="merge-review-title"
-    >
+    <div id="merge-review-bg" class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="merge-review-title">
       <div class="modal modal-wide">
         <h3 id="merge-review-title">Review Removed Tasks</h3>
         <p class="merge-review-desc">
@@ -225,14 +210,51 @@
         </p>
         <div id="merge-review-list" class="merge-review-list"></div>
         <div class="modal-actions">
-          <button
-            class="btn btn-secondary"
-            onclick="deleteAllMergeReviewItems()"
-          >
+          <button class="btn btn-secondary" onclick="deleteAllMergeReviewItems()">
             Delete All
           </button>
           <button class="btn btn-primary" onclick="proceedWithMerge()">
             Proceed
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="assignees-bg" class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="assignees-title">
+      <div class="modal modal-wide">
+        <h3 id="assignees-title">Assignees</h3>
+        <p class="assignees-desc">
+          Manage your available assignees. Add, update, or remove names from the selection list.
+        </p>
+        <div id="assignees-list" class="assignees-list"></div>
+        <button class="btn btn-secondary add-assignee-btn" onclick="addAssigneeInput()" type="button">
+          + Add Assignee
+        </button>
+        <div class="modal-actions">
+          <button class="btn btn-secondary" onclick="closeAssigneesModal()">
+            Cancel
+          </button>
+          <button class="btn btn-primary" onclick="saveAssigneesFromModal()">
+            Save
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="settings-bg" class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="modal">
+        <h3 id="settings-title">Settings</h3>
+        <label for="settings-list-name">List / File Name</label>
+        <input type="text" id="settings-list-name" placeholder="e.g. Project Alpha">
+        <p class="settings-hint">
+          Used as the prefix when exporting and the suggested list title.
+        </p>
+        <div class="modal-actions">
+          <button class="btn btn-secondary" onclick="closeSettingsModal()">
+            Cancel
+          </button>
+          <button class="btn btn-primary" onclick="saveSettingsFromModal()">
+            Save
           </button>
         </div>
       </div>
@@ -243,5 +265,6 @@
     </script>
     <script src="csv-utils.js"></script>
     <script src="script.js"></script>
-  </body>
-</html>
+  
+
+</body></html>

@@ -1,15 +1,15 @@
-/* Ver. 1.4 */
+/* Ver. 2.0 */
 
 /**
  * CSV Utilities for Task Tracker
  * Vanilla JS only — parse and export task data as CSV.
  */
 
-const CSV_HEADER = "id,task,in_progress,completed,dev,tags";
+const CSV_HEADER = "id,task,in_progress,completed,assignee,tags";
 
 /**
  * Parse a CSV string into an array of plain task objects.
- * Expected headers: task, in_progress, completed, dev, tags
+ * Expected headers: task, in_progress, completed, assignee, tags
  * Tags may be separated by pipe (|) or comma.
  */
 function parseCSV(csvText) {
@@ -18,11 +18,11 @@ function parseCSV(csvText) {
   const lines = csvText
     .trim()
     .split(/\r?\n/)
-    .filter(line => line.trim() !== "");
+    .filter((line) => line.trim() !== "");
 
   if (lines.length === 0) return [];
 
-  const header = parseCSVLine(lines[0]).map(h => h.trim().toLowerCase());
+  const header = parseCSVLine(lines[0]).map((h) => h.trim().toLowerCase());
   const hasHeader = header.includes("task");
   const dataStart = hasHeader ? 1 : 0;
 
@@ -45,8 +45,8 @@ function parseCSV(csvText) {
       task: taskText,
       in_progress: parseBoolean(row.in_progress),
       completed: parseBoolean(row.completed),
-      dev: row.dev || "",
-      tags: parseTags(row.tags)
+      assignee: row.assignee || row.dev || "",
+      tags: parseTags(row.tags),
     });
   }
 
@@ -93,23 +93,23 @@ function parseBoolean(value) {
 
 function parseTags(value) {
   if (!value) return [];
-  if (Array.isArray(value)) return value.filter(t => t);
+  if (Array.isArray(value)) return value.filter((t) => t);
   return value
     .split(/[|,]/)
-    .map(t => t.trim())
-    .filter(t => t);
+    .map((t) => t.trim())
+    .filter((t) => t);
 }
 
 /**
  * Convert an array of task objects into a CSV string.
  */
 function tasksToCSV(tasks) {
-  const rows = tasks.map(task => {
+  const rows = tasks.map((task) => {
     const id = quoteCSV(task.id || "");
     const text = quoteCSV(task.task || "");
-    const dev = quoteCSV(task.dev || "");
+    const assignee = quoteCSV(task.assignee || "");
     const tags = quoteCSV((task.tags || []).join("|"));
-    return `${id},${text},${!!task.in_progress},${!!task.completed},${dev},${tags}`;
+    return `${id},${text},${!!task.in_progress},${!!task.completed},${assignee},${tags}`;
   });
 
   return [CSV_HEADER, ...rows].join("\n");
@@ -122,6 +122,14 @@ function quoteCSV(value) {
     return `"${str.replace(/"/g, '""')}"`;
   }
   return str;
+}
+
+/**
+ * Extract a sorted list of unique assignee names from a CSV string.
+ */
+function extractUniqueAssignees(csvText) {
+  const rows = parseCSV(csvText);
+  return [...new Set(rows.map((row) => row.assignee).filter(Boolean))].sort();
 }
 
 /**

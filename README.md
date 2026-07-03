@@ -6,11 +6,14 @@ A lightweight, browser-based Kanban task board. No build step, no dependencies �
 
 - **Three-column Kanban** — To-Do → In-Progress → Completed
 - **Drag-and-drop** task movement
-- **Edit in place** — click any task to rename, tag, or reassign
+- **Modal task editor** — add or edit tasks, tags, and assignment in a focused dialog
+- **Assignable owners** — pick from a managed assignee list or manage assignees in the sidebar
+- **Collapsible sidebar** — navigate Board, CSV Tools, Assignees, and Settings; sidebar state is remembered
 - **CSV as source of truth** — plain, portable, human-readable, and machine-readable
-- **Import / Export / Merge** — move data in and out without lock-in
-- **Discrepancy detection** — review missing tasks before merging so nothing is lost
-- **Auto-persistence** — saved to `localStorage` between sessions
+- **Import / Export / Merge** — paste CSV, upload or drop a file, and merge safely with change review
+- **Discrepancy detection** — review tasks that would be removed before confirming a merge
+- **List naming** — give your board a name that doubles as the export filename prefix
+- **Auto-persistence** — tasks, assignees, list name, and sidebar state are saved to `localStorage`
 
 ## Why CSV?
 
@@ -25,7 +28,7 @@ A task board that both you and a script can understand, without translation laye
 ## The Format
 
 ```csv
-id,task,in_progress,completed,dev,tags
+id,task,in_progress,completed,assignee,tags
 ,"Design homepage layout",false,false,"","Design"
 ,"Write CSS styles",true,false,"Alice","Design|Urgent"
 ,"Deploy to server",true,true,"Bob","Dev|Ops"
@@ -37,20 +40,31 @@ id,task,in_progress,completed,dev,tags
 | `task` | Description |
 | `in_progress` | `true` / `false` |
 | `completed` | `true` / `false` |
-| `dev` | Assigned owner |
+| `assignee` | Assigned owner |
 | `tags` | Pipe-separated labels |
 
 Any agent, script, or spreadsheet can read this directly. No JSON parsing, no auth headers, no rate limits.
+
+## Navigation
+
+The left sidebar provides quick access to the main surfaces:
+
+- **Board** — return to the Kanban view
+- **CSV Tools** — expand or collapse the CSV import/export panel
+- **Assignees** — open the assignee manager to add, rename, or remove selectable owners
+- **Settings** — set the list name used for the board heading and exported filenames
+
+The sidebar can be collapsed with the gear toggle, and its state is restored on reload.
 
 ## CSV Import, Export, and Merge
 
 The CSV panel handles the boundary between the board and the file system:
 
-- **Paste** CSV directly into the import box
-- **Upload** a file by selecting or dropping it
-- **Export** the current board to a dated CSV snapshot
+- **Paste** CSV directly into the import box and click **Import CSV**
+- **Upload** a file by selecting or dropping it onto the drop zone
 - **Load New** — replace the board with the contents of a CSV file
 - **Merge** — update existing tasks by `id` and add new ones
+- **Export** — download the current board as a dated CSV snapshot named `{list-name}-{YYYY-MM-DD}.csv`
 
 When merging, TaskPorter detects tasks that exist on the board but are missing from the CSV and shows them in a review dialog before you confirm. This makes it safe to keep the board and an external CSV file in sync without accidentally losing work.
 
@@ -62,6 +76,7 @@ Because the data format is plain CSV, you can:
 - Store it on a network share for a team to pull from
 - Let a cron job or agent append new tasks automatically
 - Review changes in a standard diff tool
+- Export dated snapshots with a meaningful list-name prefix
 
 The board is just a view. The CSV is the contract.
 
@@ -69,13 +84,13 @@ The board is just a view. The CSV is the contract.
 
 1. Clone or download the repository.
 2. Open `Task_Porter.html` in any modern web browser.
-3. Your tasks are saved automatically to the browser's `localStorage`.
+3. Your tasks, assignees, list name, and sidebar state are saved automatically to the browser's `localStorage`.
 
 ## Project Structure
 
 ```
 ├── Task_Porter.html    # Main application UI
-├── script.js           # Task logic, drag-and-drop, CSV panel, storage
+├── script.js           # Task logic, drag-and-drop, CSV panel, storage, modals
 ├── csv-utils.js        # CSV parsing, formatting, and download helpers
 ├── styles.css          # Application styles
 └── LICENSE             # License

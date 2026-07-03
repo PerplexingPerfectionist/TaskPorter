@@ -1,9 +1,13 @@
-/* Ver. 1.4 */
+/* Ver. 2.0 */
+
 /* ---------------------------
    TASK TRACKER APP
 ---------------------------- */
 
 const STORAGE_KEY = "taskTrackerTasks";
+const SIDEBAR_STATE_KEY = "taskPorterSidebarCollapsed";
+const ASSIGNEES_KEY = "taskPorterAssignees";
+const LIST_NAME_KEY = "taskPorterListName";
 let editingId = null;
 
 const DEFAULT_TASKS = [
@@ -11,32 +15,66 @@ const DEFAULT_TASKS = [
     task: "Design homepage layout",
     in_progress: false,
     completed: false,
-    dev: "",
-    tags: ["Design"]
+    assignee: "",
+    tags: ["Design"],
   },
   {
     task: "Write CSS styles",
     in_progress: true,
     completed: false,
-    dev: "Alice",
-    tags: ["Dev"]
+    assignee: "Alice",
+    tags: ["Dev"],
   },
   {
     task: "Deploy to server",
     in_progress: true,
     completed: true,
-    dev: "Bob",
-    tags: ["Dev", "Ops"]
-  }
+    assignee: "Bob",
+    tags: ["Dev", "Ops"],
+  },
 ];
+
+const DEFAULT_ASSIGNEES = ["Alice", "Bob"];
+const DEFAULT_LIST_NAME = "Task List";
 
 /* ---------------------------
    INITIALIZATION
 ---------------------------- */
 
+let assignees = loadAssignees();
+let listName = loadListName();
 tasks = loadTasks();
 renderTasks();
+renderListNameHeading();
 initCsvPanel();
+initSidebar();
+initModals();
+
+function initModals() {
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape") {
+      closeModalBg("modal-bg");
+      closeModalBg("newtask-bg");
+      closeModalBg("merge-review-bg");
+      closeModalBg("assignees-bg");
+      closeModalBg("settings-bg");
+    }
+  });
+
+  [
+    "modal-bg",
+    "newtask-bg",
+    "merge-review-bg",
+    "assignees-bg",
+    "settings-bg",
+  ].forEach((id) => {
+    const bg = document.getElementById(id);
+    if (!bg) return;
+    bg.addEventListener("click", (ev) => {
+      if (ev.target === bg) closeModalBg(id);
+    });
+  });
+}
 
 /* ---------------------------
    STORAGE
@@ -65,6 +103,62 @@ function saveTasks() {
   }
 }
 
+function loadAssignees() {
+  try {
+    const stored = localStorage.getItem(ASSIGNEES_KEY);
+    if (stored) {
+      const parsed = JSON.parse(stored);
+      if (Array.isArray(parsed)) {
+        return parsed.filter((a) => typeof a === "string");
+      }
+    }
+  } catch (err) {
+    console.error("Failed to load assignees from localStorage", err);
+  }
+  return [...DEFAULT_ASSIGNEES];
+}
+
+function saveAssignees(list) {
+  const cleaned = (list || [])
+    .map((a) => String(a).trim())
+    .filter((a) => a !== "");
+  try {
+    localStorage.setItem(ASSIGNEES_KEY, JSON.stringify(cleaned));
+  } catch (err) {
+    console.error("Failed to save assignees to localStorage", err);
+  }
+  assignees = cleaned;
+  return cleaned;
+}
+
+function loadListName() {
+  try {
+    const stored = localStorage.getItem(LIST_NAME_KEY);
+    if (stored) {
+      const parsed = JSON.parse(stored);
+      if (typeof parsed === "string" && parsed.trim() !== "") {
+        return parsed.trim();
+      }
+    }
+  } catch (err) {
+    console.error("Failed to load list name from localStorage", err);
+  }
+  return DEFAULT_LIST_NAME;
+}
+
+function saveListName(name) {
+  const cleaned = String(name || "").trim();
+  const value = cleaned !== "" ? cleaned : DEFAULT_LIST_NAME;
+  try {
+    localStorage.setItem(LIST_NAME_KEY, JSON.stringify(value));
+  } catch (err) {
+    console.error("Failed to save list name to localStorage", err);
+  }
+  listName = value;
+  renderListNameHeading();
+  return value;
+}
+
 function generateId() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 }
@@ -75,10 +169,10 @@ function ensureTaskShape(task) {
     task: task.task || "",
     in_progress: !!task.in_progress,
     completed: !!task.completed,
-    dev: task.dev || "",
+    assignee: task.assignee || task.dev || "",
     tags: Array.isArray(task.tags)
-      ? task.tags.filter(t => t)
-      : parseTagsInput(task.tags)
+      ? task.tags.filter((t) => t)
+      : parseTagsInput(task.tags),
   };
 }
 
@@ -99,7 +193,7 @@ function renderTasks() {
   let inprogressCount = 0;
   let completedCount = 0;
 
-  tasks.forEach(task => {
+  tasks.forEach((task) => {
     const el = createTaskElement(task);
 
     if (!task.in_progress && !task.completed) {
@@ -130,8 +224,10 @@ function createTaskElement(task) {
   el.ondragend = dragEnd;
 
   const tagsHtml = (task.tags || [])
-    .map(tag => `<span class="tag">${escapeHtml(tag)}</span>`)
+    .map((tag) => `<span class="tag">${escapeHtml(tag)}</span>`)
     .join("");
+
+  const optionsHtml = buildAssigneeOptionsHtml(task.assignee || "");
 
   el.innerHTML = `
     <div class="task-header">
@@ -141,16 +237,27 @@ function createTaskElement(task) {
         <button class="btn delete-btn" onclick="deleteTask('${task.id}')">Delete</button>
       </div>
     </div>
-    <select class="dev-select" onchange="assignDev('${task.id}', this.value)">
-      <option value="">Unassigned</option>
-      <option value="Alan" ${task.dev === "Alan" ? "selected" : ""}>Alan</option>
-      <option value="Austin" ${task.dev === "Austin" ? "selected" : ""}>Austin</option>
-      <option value="Bobby" ${task.dev === "Bobby" ? "selected" : ""}>Bobby</option>
+    <select class="assignee-select" onchange="assignAssignee('${task.id}', this.value)">
+      ${optionsHtml}
     </select>
     ${tagsHtml ? `<div class="tag-list">${tagsHtml}</div>` : ""}
   `;
 
   return el;
+}
+
+function buildAssigneeOptionsHtml(selected) {
+  const list = Array.isArray(assignees) ? assignees : [];
+  const options = [
+    `<option value="" ${selected === "" ? "selected" : ""}>Unassigned</option>`,
+    ...list.map(
+      (name) =>
+        `<option value="${escapeHtml(name)}" ${
+          name === selected ? "selected" : ""
+        }>${escapeHtml(name)}</option>`,
+    ),
+  ];
+  return options.join("");
 }
 
 function escapeHtml(text) {
@@ -159,14 +266,24 @@ function escapeHtml(text) {
   return div.innerHTML;
 }
 
+function renderListNameHeading() {
+  const heading = document.getElementById("list-name-heading");
+  if (!heading) return;
+  const display =
+    typeof listName === "string" && listName.trim() !== ""
+      ? listName
+      : DEFAULT_LIST_NAME;
+  heading.textContent = display;
+}
+
 /* ---------------------------
    TASK ACTIONS
 ---------------------------- */
 
-function assignDev(id, devName) {
+function assignAssignee(id, assigneeName) {
   const task = findTask(id);
   if (!task) return;
-  task.dev = devName;
+  task.assignee = assigneeName;
   saveTasks();
   renderTasks();
 }
@@ -175,13 +292,13 @@ function deleteTask(id) {
   const task = findTask(id);
   if (!task) return;
   if (!confirm(`Delete task "${task.task}"?`)) return;
-  tasks = tasks.filter(t => t.id !== id);
+  tasks = tasks.filter((t) => t.id !== id);
   saveTasks();
   renderTasks();
 }
 
 function findTask(id) {
-  return tasks.find(t => t.id === id) || null;
+  return tasks.find((t) => t.id === id) || null;
 }
 
 /* ---------------------------
@@ -194,7 +311,7 @@ function openModal(id) {
   editingId = id;
   document.getElementById("modal-text").value = task.task;
   document.getElementById("modal-tags").value = (task.tags || []).join(", ");
-  document.getElementById("modal-bg").style.display = "flex";
+  openModalBg("modal-bg");
 }
 
 function saveModal() {
@@ -215,17 +332,45 @@ function saveModal() {
 
 function closeModal() {
   editingId = null;
-  document.getElementById("modal-bg").style.display = "none";
+  closeModalBg("modal-bg");
 }
 
 function openNewTaskModal() {
   document.getElementById("newtask-text").value = "";
   document.getElementById("newtask-tags").value = "";
-  document.getElementById("newtask-bg").style.display = "flex";
+  openModalBg("newtask-bg");
 }
 
 function closeNewTaskModal() {
-  document.getElementById("newtask-bg").style.display = "none";
+  closeModalBg("newtask-bg");
+}
+
+function openModalBg(id) {
+  const bg = document.getElementById(id);
+  if (!bg) return;
+  bg.style.display = "flex";
+  requestAnimationFrame(() => bg.classList.add("open"));
+}
+
+function closeModalBg(id) {
+  const bg = document.getElementById(id);
+  if (!bg) return;
+  if (!bg.classList.contains("open")) {
+    bg.style.display = "none";
+    return;
+  }
+  bg.classList.remove("open");
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    bg.style.display = "none";
+    return;
+  }
+  const onEnd = (ev) => {
+    if (ev.target === bg) {
+      bg.style.display = "none";
+      bg.removeEventListener("transitionend", onEnd);
+    }
+  };
+  bg.addEventListener("transitionend", onEnd);
 }
 
 function saveNewTask() {
@@ -240,8 +385,8 @@ function saveNewTask() {
     task: text,
     in_progress: false,
     completed: false,
-    dev: "",
-    tags: parseTagsInput(document.getElementById("newtask-tags").value)
+    assignee: "",
+    tags: parseTagsInput(document.getElementById("newtask-tags").value),
   });
 
   closeNewTaskModal();
@@ -253,8 +398,8 @@ function parseTagsInput(input) {
   if (!input || typeof input !== "string") return [];
   return input
     .split(",")
-    .map(t => t.trim())
-    .filter(t => t);
+    .map((t) => t.trim())
+    .filter((t) => t);
 }
 
 /* ---------------------------
@@ -279,7 +424,7 @@ function dragEnd(ev) {
   ev.target.classList.remove("dragging");
   document
     .querySelectorAll(".column")
-    .forEach(col => col.classList.remove("drop-hover"));
+    .forEach((col) => col.classList.remove("drop-hover"));
 }
 
 function drop(ev) {
@@ -308,36 +453,111 @@ function drop(ev) {
 }
 
 /* ---------------------------
+   SIDEBAR + MENU
+---------------------------- */
+
+function initSidebar() {
+  const shell = document.getElementById("app-shell");
+  const toggle = document.getElementById("menu-toggle");
+  if (!shell || !toggle) return;
+
+  const apply = (collapsed) => {
+    shell.classList.toggle("sidebar-collapsed", collapsed);
+    toggle.setAttribute("aria-expanded", String(!collapsed));
+    toggle.setAttribute(
+      "aria-label",
+      collapsed ? "Expand menu" : "Collapse menu",
+    );
+  };
+
+  let collapsed = false;
+  try {
+    const saved = localStorage.getItem(SIDEBAR_STATE_KEY);
+    if (saved === "true") collapsed = true;
+  } catch (_) {}
+  apply(collapsed);
+
+  toggle.addEventListener("click", () => {
+    collapsed = !collapsed;
+    apply(collapsed);
+    try {
+      localStorage.setItem(SIDEBAR_STATE_KEY, String(collapsed));
+    } catch (_) {}
+  });
+
+  document.querySelectorAll(".nav-link").forEach((link) => {
+    link.addEventListener("click", (ev) => {
+      document
+        .querySelectorAll(".nav-link")
+        .forEach((l) => l.classList.remove("active"));
+      link.classList.add("active");
+
+      const href = link.getAttribute("href");
+      if (href === "#csv-panel") {
+        ev.preventDefault();
+        const csvToggle = document.getElementById("csv-toggle");
+        const csvPanel = document.getElementById("csv-panel");
+        if (csvPanel) {
+          const collapsed = csvPanel.classList.toggle("collapsed");
+          if (csvToggle) {
+            csvToggle.setAttribute("aria-expanded", String(!collapsed));
+          }
+          if (!collapsed) {
+            const top =
+              csvPanel.getBoundingClientRect().top + window.scrollY - 20;
+            window.scrollTo({ top, behavior: "smooth" });
+          }
+        }
+      } else if (href === "#assignees") {
+        ev.preventDefault();
+        openAssigneesModal();
+      } else if (href === "#settings") {
+        ev.preventDefault();
+        openSettingsModal();
+      } else if (href === "#") {
+        ev.preventDefault();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
+  });
+}
+
+/* ---------------------------
    CSV PANEL + FILE UPLOAD
 ---------------------------- */
 
 let selectedCSVFile = null;
 let pendingMergeImported = null;
+let pendingMergeRawText = null;
+let pendingMergeFileName = null;
 
 function initCsvPanel() {
+  const header = document.getElementById("csv-header");
   const toggle = document.getElementById("csv-toggle");
-  const body = document.getElementById("csv-body");
+  const panel = document.getElementById("csv-panel");
   const dropZone = document.getElementById("csv-drop-zone");
   const fileInput = document.getElementById("csv-file-input");
 
-  if (toggle && body) {
-    toggle.addEventListener("click", () => {
-      const expanded = toggle.getAttribute("aria-expanded") === "true";
-      toggle.setAttribute("aria-expanded", String(!expanded));
-      body.hidden = expanded;
+  if (header && panel && toggle) {
+    //panel.classList.remove("collapsed");
+    //toggle.setAttribute("aria-expanded", "true");
+
+    header.addEventListener("click", () => {
+      const collapsed = panel.classList.toggle("collapsed");
+      toggle.setAttribute("aria-expanded", String(!collapsed));
     });
   }
 
   if (dropZone && fileInput) {
     dropZone.addEventListener("click", () => fileInput.click());
-    dropZone.addEventListener("keydown", ev => {
+    dropZone.addEventListener("keydown", (ev) => {
       if (ev.key === "Enter" || ev.key === " ") {
         ev.preventDefault();
         fileInput.click();
       }
     });
 
-    dropZone.addEventListener("dragover", ev => {
+    dropZone.addEventListener("dragover", (ev) => {
       ev.preventDefault();
       dropZone.classList.add("drag-over");
     });
@@ -346,7 +566,7 @@ function initCsvPanel() {
       dropZone.classList.remove("drag-over");
     });
 
-    dropZone.addEventListener("drop", ev => {
+    dropZone.addEventListener("drop", (ev) => {
       ev.preventDefault();
       dropZone.classList.remove("drag-over");
       const files = ev.dataTransfer.files;
@@ -355,7 +575,7 @@ function initCsvPanel() {
       }
     });
 
-    fileInput.addEventListener("change", ev => {
+    fileInput.addEventListener("change", (ev) => {
       if (ev.target.files.length > 0) {
         selectCSVFile(ev.target.files[0]);
       }
@@ -401,7 +621,7 @@ function loadNewFromCSVFile() {
     return;
   }
 
-  parseCSVFile(selectedCSVFile, imported => {
+  parseCSVFile(selectedCSVFile, (imported, rawText) => {
     if (imported.length === 0) {
       alert("No valid tasks found in the selected CSV.");
       return;
@@ -410,21 +630,25 @@ function loadNewFromCSVFile() {
     if (
       tasks.length > 0 &&
       confirm(
-        "Loading this file will replace your current tasks. Do you want to export the current tasks first?"
+        "Loading this file will replace your current tasks. Do you want to export the current tasks first?",
       )
     ) {
       exportToCSV();
     }
 
-    tasks = imported.map(row => ({
+    tasks = imported.map((row) => ({
       id: row.id || generateId(),
       task: row.task,
       in_progress: row.in_progress,
       completed: row.completed,
-      dev: row.dev,
-      tags: row.tags
+      assignee: row.assignee,
+      tags: row.tags,
     }));
 
+    const parsedName = parseListNameFromFilename(selectedCSVFile.name);
+    if (parsedName) saveListName(parsedName);
+
+    mergeAssigneesFromNames(extractUniqueAssignees(rawText));
     saveTasks();
     renderTasks();
     clearFileSelection();
@@ -437,14 +661,17 @@ function mergeCSVFile() {
     return;
   }
 
-  parseCSVFile(selectedCSVFile, imported => {
+  parseCSVFile(selectedCSVFile, (imported, rawText) => {
     if (imported.length === 0) {
       alert("No valid tasks found in the selected CSV.");
       return;
     }
 
-    const incomingIds = new Set(imported.map(row => row.id).filter(Boolean));
-    const removedTasks = tasks.filter(task => !incomingIds.has(task.id));
+    const incomingIds = new Set(imported.map((row) => row.id).filter(Boolean));
+    const removedTasks = tasks.filter((task) => !incomingIds.has(task.id));
+
+    pendingMergeRawText = rawText;
+    pendingMergeFileName = selectedCSVFile.name;
 
     if (removedTasks.length > 0) {
       pendingMergeImported = imported;
@@ -457,13 +684,13 @@ function mergeCSVFile() {
 }
 
 function applyMerge(imported) {
-  imported.forEach(row => {
-    const existing = row.id ? tasks.find(t => t.id === row.id) : null;
+  imported.forEach((row) => {
+    const existing = row.id ? tasks.find((t) => t.id === row.id) : null;
     if (existing) {
       existing.task = row.task;
       existing.in_progress = row.in_progress;
       existing.completed = row.completed;
-      existing.dev = row.dev;
+      existing.assignee = row.assignee;
       existing.tags = row.tags;
     } else {
       tasks.push({
@@ -471,11 +698,22 @@ function applyMerge(imported) {
         task: row.task,
         in_progress: row.in_progress,
         completed: row.completed,
-        dev: row.dev,
-        tags: row.tags
+        assignee: row.assignee,
+        tags: row.tags,
       });
     }
   });
+
+  if (pendingMergeRawText) {
+    mergeAssigneesFromNames(extractUniqueAssignees(pendingMergeRawText));
+    pendingMergeRawText = null;
+  }
+
+  if (pendingMergeFileName) {
+    const parsedName = parseListNameFromFilename(pendingMergeFileName);
+    if (parsedName) saveListName(parsedName);
+    pendingMergeFileName = null;
+  }
 
   saveTasks();
   renderTasks();
@@ -493,7 +731,7 @@ function openMergeReviewModal(removedTasks) {
   if (removedTasks.length === 0) {
     list.innerHTML = '<p class="merge-review-empty">No tasks to review.</p>';
   } else {
-    removedTasks.forEach(task => {
+    removedTasks.forEach((task) => {
       const item = document.createElement("div");
       item.className = "merge-review-item";
       item.setAttribute("data-id", task.id);
@@ -505,16 +743,15 @@ function openMergeReviewModal(removedTasks) {
     });
   }
 
-  bg.style.display = "flex";
+  openModalBg("merge-review-bg");
 }
 
 function closeMergeReviewModal() {
-  const bg = document.getElementById("merge-review-bg");
-  if (bg) bg.style.display = "none";
+  closeModalBg("merge-review-bg");
 }
 
 function deleteMergeReviewItem(id) {
-  tasks = tasks.filter(t => t.id !== id);
+  tasks = tasks.filter((t) => t.id !== id);
   saveTasks();
   renderTasks();
 
@@ -529,16 +766,17 @@ function deleteMergeReviewItem(id) {
 
 function deleteAllMergeReviewItems() {
   const items = document.querySelectorAll(".merge-review-item");
-  items.forEach(item => {
+  items.forEach((item) => {
     const id = item.getAttribute("data-id");
-    tasks = tasks.filter(t => t.id !== id);
+    tasks = tasks.filter((t) => t.id !== id);
   });
 
   saveTasks();
   renderTasks();
 
   const list = document.getElementById("merge-review-list");
-  if (list) list.innerHTML = '<p class="merge-review-empty">No tasks to review.</p>';
+  if (list)
+    list.innerHTML = '<p class="merge-review-empty">No tasks to review.</p>';
 }
 
 function proceedWithMerge() {
@@ -548,9 +786,147 @@ function proceedWithMerge() {
   }
 }
 
+/* ---------------------------
+   ASSIGNEE CONFIG MODAL
+---------------------------- */
+
+function openAssigneesModal() {
+  renderAssigneeInputs();
+  openModalBg("assignees-bg");
+}
+
+function closeAssigneesModal() {
+  closeModalBg("assignees-bg");
+}
+
+function renderAssigneeInputs(listData) {
+  const list = document.getElementById("assignees-list");
+  if (!list) return;
+  list.innerHTML = "";
+
+  const data =
+    listData !== undefined
+      ? listData
+      : Array.isArray(assignees)
+        ? assignees
+        : [];
+  if (data.length === 0) {
+    list.innerHTML =
+      '<p class="merge-review-empty">No assignees configured.</p>';
+    return;
+  }
+
+  data.forEach((name, index) => {
+    const row = document.createElement("div");
+    row.className = "assignee-input-row";
+    row.innerHTML = `
+      <input type="text" class="assignee-input" value="${escapeHtml(name)}" placeholder="Assignee name" data-index="${index}">
+      <button class="assignee-delete-btn" type="button" onclick="deleteAssigneeInput(${index})" aria-label="Delete assignee">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="3 6 5 6 21 6"></polyline>
+          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+        </svg>
+      </button>
+    `;
+    list.appendChild(row);
+  });
+}
+
+function addAssigneeInput() {
+  const list = document.getElementById("assignees-list");
+  if (!list) return;
+
+  const rows = Array.from(list.querySelectorAll(".assignee-input-row"));
+  const currentValues = rows.map((row) =>
+    row.querySelector(".assignee-input").value.trim(),
+  );
+
+  currentValues.push("");
+  renderAssigneeInputs(currentValues);
+
+  const newRow = list.querySelectorAll(".assignee-input-row")[
+    currentValues.length - 1
+  ];
+  if (newRow) {
+    const input = newRow.querySelector(".assignee-input");
+    if (input) input.focus();
+  }
+}
+
+function deleteAssigneeInput(index) {
+  const list = document.getElementById("assignees-list");
+  if (!list) return;
+
+  const rows = Array.from(list.querySelectorAll(".assignee-input-row"));
+  const currentValues = rows.map((row) =>
+    row.querySelector(".assignee-input").value.trim(),
+  );
+
+  currentValues.splice(index, 1);
+  renderAssigneeInputs(currentValues);
+}
+
+function saveAssigneesFromModal() {
+  const list = document.getElementById("assignees-list");
+  if (!list) {
+    closeAssigneesModal();
+    return;
+  }
+
+  const rows = Array.from(list.querySelectorAll(".assignee-input-row"));
+  const values = rows
+    .map((row) => row.querySelector(".assignee-input").value.trim())
+    .filter((value) => value !== "");
+
+  saveAssignees(values);
+  renderTasks();
+  closeAssigneesModal();
+}
+
+function mergeAssigneesFromNames(names) {
+  if (!Array.isArray(names) || names.length === 0) return;
+
+  const current = Array.isArray(assignees) ? assignees : [];
+  const merged = [...current];
+  names.forEach((name) => {
+    if (!merged.includes(name)) merged.push(name);
+  });
+
+  saveAssignees(merged);
+}
+
+/* ---------------------------
+   SETTINGS MODAL
+---------------------------- */
+
+function openSettingsModal() {
+  const input = document.getElementById("settings-list-name");
+  if (input) input.value = listName || DEFAULT_LIST_NAME;
+  openModalBg("settings-bg");
+}
+
+function closeSettingsModal() {
+  closeModalBg("settings-bg");
+}
+
+function saveSettingsFromModal() {
+  const input = document.getElementById("settings-list-name");
+  const value = input ? input.value : "";
+  saveListName(value);
+  closeSettingsModal();
+}
+
+function parseListNameFromFilename(filename) {
+  if (!filename) return "";
+  const base = filename.replace(/\\/g, "/").split("/").pop() || filename;
+  const withoutExt = base.replace(/\.csv$/i, "");
+  const match = withoutExt.match(/^(.+)-\d{4}-\d{2}-\d{2}$/);
+  return match ? match[1].trim() : withoutExt.trim();
+}
+
 function parseCSVFile(file, callback) {
   const reader = new FileReader();
-  reader.onload = () => callback(parseCSV(reader.result));
+  reader.onload = () => callback(parseCSV(reader.result), reader.result);
   reader.onerror = () => {
     alert("Failed to read the file. Please try again.");
     clearFileSelection();
@@ -579,23 +955,24 @@ function importFromCSV() {
 
   if (
     !confirm(
-      `Import ${imported.length} task(s)? This will add them to the board.`
+      `Import ${imported.length} task(s)? This will add them to the board.`,
     )
   ) {
     return;
   }
 
-  imported.forEach(row => {
+  imported.forEach((row) => {
     tasks.push({
       id: generateId(),
       task: row.task,
       in_progress: row.in_progress,
       completed: row.completed,
-      dev: row.dev,
-      tags: row.tags
+      assignee: row.assignee,
+      tags: row.tags,
     });
   });
 
+  mergeAssigneesFromNames(extractUniqueAssignees(text));
   saveTasks();
   renderTasks();
   input.value = "";
@@ -604,7 +981,11 @@ function importFromCSV() {
 function exportToCSV() {
   const csv = tasksToCSV(tasks);
   const date = new Date().toISOString().slice(0, 10);
-  downloadCSV(csv, `tasks-${date}.csv`);
+  const prefix =
+    typeof listName === "string" && listName.trim() !== ""
+      ? listName.trim().replace(/\s+/g, "-")
+      : "tasks";
+  downloadCSV(csv, `${prefix}-${date}.csv`);
 }
 
 function clearCSVInput() {
