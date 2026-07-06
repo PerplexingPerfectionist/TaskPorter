@@ -260,7 +260,10 @@ body {
   letter-spacing: 0.4px;
   border: 1px solid transparent;
   border-radius: 4px;
-  transition: background var(--motion-fast) ease, border-color var(--motion-fast) ease, color var(--motion-fast) ease;
+  transition:
+    background var(--motion-fast) ease,
+    border-color var(--motion-fast) ease,
+    color var(--motion-fast) ease;
   white-space: nowrap;
 }
 
@@ -354,6 +357,7 @@ body {
   border-bottom: 2px solid var(--border);
   cursor: pointer;
   user-select: none;
+  transition: border-bottom var(--motion-fast) var(--ease-out);
 }
 
 .csv-panel.collapsed .csv-header {
@@ -367,7 +371,6 @@ body {
   text-transform: uppercase;
   white-space: nowrap;
   overflow: hidden;
-  transition: opacity var(--motion-fast) var(--ease-out);
 }
 
 .csv-toggle {
@@ -397,7 +400,9 @@ body {
   display: grid;
   grid-template-rows: minmax(0, 1fr);
   opacity: 1;
-  transition: grid-template-rows var(--motion-base) var(--ease-out), opacity var(--motion-fast) var(--ease-out);
+  transition:
+    grid-template-rows var(--motion-base) var(--ease-out),
+    opacity var(--motion-fast) var(--ease-out);
   will-change: grid-template-rows, opacity;
 }
 
@@ -410,6 +415,7 @@ body {
 .csv-body-inner {
   overflow: hidden;
   padding: 16px;
+  transition: all var(--motion-fast) var(--ease-out);
 }
 
 .csv-panel.collapsed .csv-body-inner {
@@ -463,7 +469,9 @@ body {
   text-transform: uppercase;
   cursor: pointer;
   color: var(--ink);
-  transition: background var(--motion-fast) ease, transform 0.05s ease;
+  transition:
+    background var(--motion-fast) ease,
+    transform 0.05s ease;
 }
 
 .btn:hover {
@@ -551,7 +559,9 @@ body {
   padding: 1rem;
   min-height: 220px;
   box-shadow: 4px 4px 0 var(--shadow);
-  transition: background var(--motion-fast) ease, border-color var(--motion-fast) ease;
+  transition:
+    background var(--motion-fast) ease,
+    border-color var(--motion-fast) ease;
 }
 
 .column h2 {
@@ -598,7 +608,10 @@ body {
   box-shadow: 2px 2px 0 var(--shadow);
   cursor: grab;
   transform: rotate(-0.3deg);
-  transition: transform var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out), opacity var(--motion-fast) var(--ease-out);
+  transition:
+    transform var(--motion-fast) var(--ease-out),
+    box-shadow var(--motion-fast) var(--ease-out),
+    opacity var(--motion-fast) var(--ease-out);
   will-change: transform, box-shadow, opacity;
 }
 
@@ -741,7 +754,9 @@ body {
   font-size: 12px;
   text-align: center;
   cursor: pointer;
-  transition: background var(--motion-fast) ease, border-color var(--motion-fast) ease;
+  transition:
+    background var(--motion-fast) ease,
+    border-color var(--motion-fast) ease;
 }
 
 .csv-drop-zone:hover,
@@ -817,7 +832,9 @@ body {
   box-shadow: 6px 8px 0 var(--shadow-heavy);
   transform: scale(0.98) translateY(10px);
   opacity: 0;
-  transition: opacity var(--motion-base) var(--ease-out), transform var(--motion-base) var(--ease-out);
+  transition:
+    opacity var(--motion-base) var(--ease-out),
+    transform var(--motion-base) var(--ease-out);
 }
 
 .modal-bg.open .modal {
@@ -966,7 +983,9 @@ body {
   border-radius: 4px;
   cursor: pointer;
   flex-shrink: 0;
-  transition: background var(--motion-fast) ease, color var(--motion-fast) ease;
+  transition:
+    background var(--motion-fast) ease,
+    color var(--motion-fast) ease;
 }
 
 .assignee-delete-btn:hover {
