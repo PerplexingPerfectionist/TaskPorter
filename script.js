@@ -1,4 +1,4 @@
-/* Ver. 2.0 */
+/* Ver. 2.1 */
 
 /* ---------------------------
    TASK TRACKER APP
@@ -58,6 +58,7 @@ function initModals() {
       closeModalBg("merge-review-bg");
       closeModalBg("assignees-bg");
       closeModalBg("settings-bg");
+      closeModalBg("new-list-bg");
     }
   });
 
@@ -67,6 +68,7 @@ function initModals() {
     "merge-review-bg",
     "assignees-bg",
     "settings-bg",
+    "new-list-bg",
   ].forEach((id) => {
     const bg = document.getElementById(id);
     if (!bg) return;
@@ -514,6 +516,9 @@ function initSidebar() {
       } else if (href === "#settings") {
         ev.preventDefault();
         openSettingsModal();
+      } else if (href === "#new-list") {
+        ev.preventDefault();
+        openNewListModal();
       } else if (href === "#") {
         ev.preventDefault();
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -914,6 +919,49 @@ function saveSettingsFromModal() {
   const value = input ? input.value : "";
   saveListName(value);
   closeSettingsModal();
+}
+
+function openNewListModal() {
+  const nameInput = document.getElementById("new-list-name");
+  const clearCheckbox = document.getElementById("new-list-clear-assignees");
+  if (nameInput) nameInput.value = "";
+  if (clearCheckbox) clearCheckbox.checked = false;
+  openModalBg("new-list-bg");
+}
+
+function closeNewListModal() {
+  closeModalBg("new-list-bg");
+}
+
+function createNewList() {
+  const nameInput = document.getElementById("new-list-name");
+  const clearCheckbox = document.getElementById("new-list-clear-assignees");
+  const newName = nameInput ? nameInput.value.trim() : "";
+
+  if (newName === "") {
+    alert("Please enter a name for the new list.");
+    return;
+  }
+
+  if (tasks.length > 0) {
+    const shouldExport = confirm(
+      "Creating a new list will clear the current board. Export the current list first?",
+    );
+    if (shouldExport) {
+      exportToCSV();
+    }
+  }
+
+  tasks = [];
+  saveTasks();
+  saveListName(newName);
+
+  if (clearCheckbox && clearCheckbox.checked) {
+    saveAssignees([]);
+  }
+
+  renderTasks();
+  closeNewListModal();
 }
 
 function parseListNameFromFilename(filename) {
