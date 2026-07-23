@@ -8,6 +8,8 @@ A lightweight, browser-based Kanban task board. No build step, no dependencies �
 - **Drag-and-drop** task movement
 - **Modal task editor** — add or edit tasks, tags, and assignment in a focused dialog
 - **Assignable owners** — pick from a managed assignee list or manage assignees in the sidebar
+- **Priority levels (1–5)** — optional numeric priority on every task, surfaced as P1–P5 badges
+- **Tag filtering** — filter the board by any tag; dropdown auto-populates from your actual tasks
 - **Collapsible sidebar** — navigate Board, CSV Tools, Assignees, and Settings; sidebar state is remembered
 - **CSV as source of truth** — plain, portable, human-readable, and machine-readable
 - **Import / Export / Merge** — paste CSV, upload or drop a file, and merge safely with change review
@@ -28,10 +30,10 @@ A task board that both you and a script can understand, without translation laye
 ## The Format
 
 ```csv
-id,task,in_progress,completed,assignee,tags
-,"Design homepage layout",false,false,"","Design"
-,"Write CSS styles",true,false,"Alice","Design|Urgent"
-,"Deploy to server",true,true,"Bob","Dev|Ops"
+id,task,in_progress,completed,assignee,tags,priority
+,"Design homepage layout",false,false,"","",2
+,"Write CSS styles",true,false,"Alice","Design|Urgent",4
+,"Deploy to server",true,true,"Bob","Dev|Ops",5
 ```
 
 | Column | Meaning |
@@ -42,6 +44,7 @@ id,task,in_progress,completed,assignee,tags
 | `completed` | `true` / `false` |
 | `assignee` | Assigned owner |
 | `tags` | Pipe-separated labels |
+| `priority` | Optional: `1` (lowest) to `5` (highest) |
 
 Any agent, script, or spreadsheet can read this directly. No JSON parsing, no auth headers, no rate limits.
 
@@ -55,6 +58,14 @@ The left sidebar provides quick access to the main surfaces:
 - **Settings** — set the list name used for the board heading and exported filenames
 
 The sidebar can be collapsed with the gear toggle, and its state is restored on reload.
+
+## Tag Filtering
+
+Once your board grows past a dozen tasks, tags are only useful if you can narrow the view. The tag filter sits in the board controls and is populated automatically from every unique tag on the board. Select a tag to show only matching tasks, or hit **Reset** to clear the filter and see everything again. The counts on each column update to reflect the filtered set.
+
+## Priority
+
+TaskPorter supports an optional priority field from 1 (Lowest) to 5 (Highest). Priorities appear as compact **P1–P5** badges on task cards so you can spot urgency at a glance. A **Sort by Priority** button reorders tasks within each column by priority, highest first. Tasks without a priority set are treated as neutral and sort to the bottom.
 
 ## CSV Import, Export, and Merge
 
