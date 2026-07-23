@@ -9,6 +9,7 @@ const SIDEBAR_STATE_KEY = "taskPorterSidebarCollapsed";
 const ASSIGNEES_KEY = "taskPorterAssignees";
 const LIST_NAME_KEY = "taskPorterListName";
 let editingId = null;
+let activeTagFilter = "";
 
 const DEFAULT_TASKS = [
   {
@@ -208,6 +209,8 @@ function renderTasks() {
   let completedCount = 0;
 
   tasks.forEach((task) => {
+    if (activeTagFilter && !taskMatchesTagFilter(task)) return;
+
     const el = createTaskElement(task);
 
     if (!task.in_progress && !task.completed) {
@@ -225,6 +228,54 @@ function renderTasks() {
   document.getElementById("todo-count").textContent = todoCount;
   document.getElementById("inprogress-count").textContent = inprogressCount;
   document.getElementById("completed-count").textContent = completedCount;
+
+  renderTagFilterOptions();
+}
+
+function taskMatchesTagFilter(task) {
+  const tags = task.tags || [];
+  return tags.some((tag) => tag === activeTagFilter);
+}
+
+function getAllTags() {
+  const unique = new Set();
+  tasks.forEach((task) => {
+    (task.tags || []).forEach((tag) => {
+      if (tag) unique.add(tag);
+    });
+  });
+  return [...unique].sort((a, b) => a.localeCompare(b));
+}
+
+function renderTagFilterOptions() {
+  const select = document.getElementById("tag-filter");
+  if (!select) return;
+
+  const currentValue = select.value;
+  const tags = getAllTags();
+
+  select.innerHTML = '<option value="">All tags</option>';
+  tags.forEach((tag) => {
+    const option = document.createElement("option");
+    option.value = tag;
+    option.textContent = tag;
+    select.appendChild(option);
+  });
+
+  select.value = tags.includes(activeTagFilter) ? activeTagFilter : "";
+}
+
+function applyTagFilter() {
+  const select = document.getElementById("tag-filter");
+  activeTagFilter = select ? select.value : "";
+  renderTasks();
+}
+
+function clearTagFilter() {
+  activeTagFilter = "";
+  const select = document.getElementById("tag-filter");
+  if (select) select.value = "";
+  renderTasks();
 }
 
 function createTaskElement(task) {

@@ -153,6 +153,15 @@
             <button class="btn btn-secondary priority-sort-btn" onclick="sortTasksByPriority()" data-od-id="sort-priority-btn">
               Sort by Priority
             </button>
+            <div class="tag-filter">
+              <label for="tag-filter">Filter by tag</label>
+              <select id="tag-filter" onchange="applyTagFilter()">
+                <option value="">All tags</option>
+              </select>
+              <button class="btn btn-secondary tag-filter-reset" onclick="clearTagFilter()">
+                Reset
+              </button>
+            </div>
           </section>
 
           <h2 class="list-name-heading" id="list-name-heading">Task List</h2>
