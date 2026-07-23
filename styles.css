@@ -1,4 +1,4 @@
-/* Ver. 2.1 — Hand-drawn government theme + motion polish */
+/* Ver. 2.2 — Hand-drawn government theme + motion polish */
 
 :root {
   --paper: #f6f4ec;
@@ -9,6 +9,12 @@
   --red-stamp: #b54a3f;
   --blue-stamp: #2d4a6f;
   --border: #3a3630;
+
+  --priority-1: #6b7280;
+  --priority-2: #2d8af0;
+  --priority-3: #d4a017;
+  --priority-4: #e67337;
+  --priority-5: #c0392b;
   --shadow: rgba(42, 42, 37, 0.15);
   --shadow-heavy: rgba(42, 42, 37, 0.25);
 
@@ -435,6 +441,10 @@ body {
 .controls {
   margin-bottom: 1rem;
   text-align: left;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
 }
 
 .list-name-heading {
@@ -511,6 +521,12 @@ body {
   min-height: 44px;
   padding: 10px 18px;
   font-size: 13px;
+}
+
+.priority-sort-btn {
+  min-height: 44px;
+  padding: 10px 14px;
+  font-size: 12px;
 }
 
 .edit-btn,
@@ -644,6 +660,11 @@ body {
   font-weight: 700;
 }
 
+.task-title {
+  display: flex;
+  flex-direction: column;
+}
+
 .task-actions {
   display: flex;
   gap: 0.35rem;
@@ -681,6 +702,49 @@ body {
   text-transform: uppercase;
   letter-spacing: 0.4px;
   text-align: top;
+}
+
+.priority-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  padding: 0.15rem 0.5rem 0.1rem 0.5rem;
+  margin: -0.875rem auto 0.5rem -0.875rem;
+  border: 2px solid var(--border);
+  border-top-left-radius: 2px;
+  border-bottom-right-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: #fff;
+  background: var(--ink-muted);
+}
+
+.priority-badge--1 {
+  background: var(--priority-1);
+  border-color: var(--priority-1);
+}
+
+.priority-badge--2 {
+  background: var(--priority-2);
+  border-color: var(--priority-2);
+}
+
+.priority-badge--3 {
+  background: var(--priority-3);
+  border-color: var(--priority-3);
+}
+
+.priority-badge--4 {
+  background: var(--priority-4);
+  border-color: var(--priority-4);
+}
+
+.priority-badge--5 {
+  background: var(--priority-5);
+  border-color: var(--priority-5);
 }
 
 /* ---------------------------
@@ -797,7 +861,6 @@ body {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.75rem;
 }
 
 /* ---------------------------
@@ -860,7 +923,8 @@ body {
 }
 
 .modal textarea,
-.modal input[type="text"] {
+.modal input[type="text"],
+.modal select {
   width: 100%;
   padding: 0.65rem;
   border: 2px solid var(--border);
@@ -870,6 +934,11 @@ body {
   color: var(--ink);
   background: var(--paper);
   margin-bottom: 1rem;
+}
+
+.modal select {
+  min-height: 40px;
+  cursor: pointer;
 }
 
 .modal textarea {

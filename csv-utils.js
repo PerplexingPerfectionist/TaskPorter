@@ -1,11 +1,11 @@
-/* Ver. 2.1 */
+/* Ver. 2.2 */
 
 /**
  * CSV Utilities for Task Tracker
  * Vanilla JS only — parse and export task data as CSV.
  */
 
-const CSV_HEADER = "id,task,in_progress,completed,assignee,tags";
+const CSV_HEADER = "id,task,in_progress,completed,assignee,tags,priority";
 
 /**
  * Parse a CSV string into an array of plain task objects.
@@ -47,6 +47,7 @@ function parseCSV(csvText) {
       completed: parseBoolean(row.completed),
       assignee: row.assignee || row.dev || "",
       tags: parseTags(row.tags),
+      priority: parsePriority(row.priority),
     });
   }
 
@@ -100,6 +101,14 @@ function parseTags(value) {
     .filter((t) => t);
 }
 
+function parsePriority(value) {
+  if (value === null || value === undefined || value === "") return null;
+  const num = Number(value);
+  if (Number.isNaN(num)) return null;
+  if (num < 1 || num > 5) return null;
+  return num;
+}
+
 /**
  * Convert an array of task objects into a CSV string.
  */
@@ -109,7 +118,11 @@ function tasksToCSV(tasks) {
     const text = quoteCSV(task.task || "");
     const assignee = quoteCSV(task.assignee || "");
     const tags = quoteCSV((task.tags || []).join("|"));
-    return `${id},${text},${!!task.in_progress},${!!task.completed},${assignee},${tags}`;
+    const priority =
+      task.priority !== null && task.priority !== undefined
+        ? String(task.priority)
+        : "";
+    return `${id},${text},${!!task.in_progress},${!!task.completed},${assignee},${tags},${priority}`;
   });
 
   return [CSV_HEADER, ...rows].join("\n");

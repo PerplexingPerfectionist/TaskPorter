@@ -1,4 +1,4 @@
-/* Ver. 2.1 */
+/* Ver. 2.2 */
 
 /* ---------------------------
    TASK TRACKER APP
@@ -17,6 +17,7 @@ const DEFAULT_TASKS = [
     completed: false,
     assignee: "",
     tags: ["Design"],
+    priority: 2,
   },
   {
     task: "Write CSS styles",
@@ -24,6 +25,7 @@ const DEFAULT_TASKS = [
     completed: false,
     assignee: "Alice",
     tags: ["Dev"],
+    priority: 4,
   },
   {
     task: "Deploy to server",
@@ -31,6 +33,7 @@ const DEFAULT_TASKS = [
     completed: true,
     assignee: "Bob",
     tags: ["Dev", "Ops"],
+    priority: 5,
   },
 ];
 
@@ -175,7 +178,16 @@ function ensureTaskShape(task) {
     tags: Array.isArray(task.tags)
       ? task.tags.filter((t) => t)
       : parseTagsInput(task.tags),
+    priority: normalizePriority(task.priority),
   };
+}
+
+function normalizePriority(value) {
+  if (value === null || value === undefined || value === "") return null;
+  const num = Number(value);
+  if (Number.isNaN(num)) return null;
+  if (num < 1 || num > 5) return null;
+  return num;
 }
 
 /* ---------------------------
@@ -229,11 +241,16 @@ function createTaskElement(task) {
     .map((tag) => `<span class="tag">${escapeHtml(tag)}</span>`)
     .join("");
 
+  const priorityHtml = renderPriorityBadge(task.priority);
+
   const optionsHtml = buildAssigneeOptionsHtml(task.assignee || "");
 
   el.innerHTML = `
     <div class="task-header">
-      <strong>${escapeHtml(task.task)}</strong>
+      <div class="task-title">
+        ${priorityHtml}
+        <strong>${escapeHtml(task.task)}</strong>
+      </div>
       <div class="task-actions">
         <button class="btn edit-btn" onclick="openModal('${task.id}')">Edit</button>
         <button class="btn delete-btn" onclick="deleteTask('${task.id}')">Delete</button>
@@ -246,6 +263,14 @@ function createTaskElement(task) {
   `;
 
   return el;
+}
+
+function renderPriorityBadge(priority) {
+  const level = normalizePriority(priority);
+  if (level === null) return "";
+  const labels = ["", "Lowest", "Low", "Medium", "High", "Highest"];
+  const label = labels[level];
+  return `<div class="priority-badge priority-badge--${level}" aria-label="Priority ${level} — ${label}" title="Priority ${level} — ${label}">P${level}</div>`;
 }
 
 function buildAssigneeOptionsHtml(selected) {
@@ -303,6 +328,16 @@ function findTask(id) {
   return tasks.find((t) => t.id === id) || null;
 }
 
+function sortTasksByPriority() {
+  tasks.sort((a, b) => {
+    const pa = a.priority !== null && a.priority !== undefined ? a.priority : 0;
+    const pb = b.priority !== null && b.priority !== undefined ? b.priority : 0;
+    return pb - pa;
+  });
+  saveTasks();
+  renderTasks();
+}
+
 /* ---------------------------
    MODAL EDITOR
 ---------------------------- */
@@ -313,6 +348,10 @@ function openModal(id) {
   editingId = id;
   document.getElementById("modal-text").value = task.task;
   document.getElementById("modal-tags").value = (task.tags || []).join(", ");
+  document.getElementById("modal-priority").value =
+    task.priority !== null && task.priority !== undefined
+      ? String(task.priority)
+      : "";
   openModalBg("modal-bg");
 }
 
@@ -325,6 +364,9 @@ function saveModal() {
   if (newText.length > 0) {
     task.task = newText;
     task.tags = parseTagsInput(document.getElementById("modal-tags").value);
+    task.priority = normalizePriority(
+      document.getElementById("modal-priority").value,
+    );
     saveTasks();
   }
 
@@ -340,6 +382,7 @@ function closeModal() {
 function openNewTaskModal() {
   document.getElementById("newtask-text").value = "";
   document.getElementById("newtask-tags").value = "";
+  document.getElementById("newtask-priority").value = "";
   openModalBg("newtask-bg");
 }
 
@@ -389,6 +432,9 @@ function saveNewTask() {
     completed: false,
     assignee: "",
     tags: parseTagsInput(document.getElementById("newtask-tags").value),
+    priority: normalizePriority(
+      document.getElementById("newtask-priority").value,
+    ),
   });
 
   closeNewTaskModal();
@@ -648,6 +694,7 @@ function loadNewFromCSVFile() {
       completed: row.completed,
       assignee: row.assignee,
       tags: row.tags,
+      priority: normalizePriority(row.priority),
     }));
 
     const parsedName = parseListNameFromFilename(selectedCSVFile.name);
@@ -697,6 +744,7 @@ function applyMerge(imported) {
       existing.completed = row.completed;
       existing.assignee = row.assignee;
       existing.tags = row.tags;
+      existing.priority = normalizePriority(row.priority);
     } else {
       tasks.push({
         id: row.id || generateId(),
@@ -705,6 +753,7 @@ function applyMerge(imported) {
         completed: row.completed,
         assignee: row.assignee,
         tags: row.tags,
+        priority: normalizePriority(row.priority),
       });
     }
   });
@@ -1017,6 +1066,7 @@ function importFromCSV() {
       completed: row.completed,
       assignee: row.assignee,
       tags: row.tags,
+      priority: normalizePriority(row.priority),
     });
   });
 

@@ -74,7 +74,7 @@
           </a>
         </nav>
         <div class="sidebar-footer">
-          <span class="version">v2.1</span>
+          <span class="version">v2.2</span>
         </div>
       </aside>
 
@@ -93,9 +93,9 @@
               <div class="csv-grid">
                 <div class="csv-import">
                   <label for="csv-input">Paste CSV data to import</label>
-                  <textarea id="csv-input" placeholder="id,task,in_progress,completed,assignee,tags
-,&quot;Design homepage layout&quot;,false,false,&quot;&quot;,&quot;&quot;
-,&quot;Write CSS styles&quot;,true,false,&quot;Alice&quot;,&quot;Design|Urgent&quot;"></textarea>
+                  <textarea id="csv-input" placeholder="id,task,in_progress,completed,assignee,tags,priority
+,&quot;Design homepage layout&quot;,false,false,&quot;&quot;,&quot;&quot;,2
+,&quot;Write CSS styles&quot;,true,false,&quot;Alice&quot;,&quot;Design|Urgent&quot;,4"></textarea>
                   <div class="csv-actions">
                     <button class="btn btn-primary" onclick="importFromCSV()">
                       Import CSV
@@ -106,9 +106,9 @@
                   </div>
                   <p class="hint">
                     Format:
-                    <code>id,task,in_progress,completed,assignee,tags</code>. Leave
+                    <code>id,task,in_progress,completed,assignee,tags,priority</code>. Leave
                     <code>id</code> blank for new tasks. Separate tags with
-                    <code>|</code>.
+                    <code>|</code>. Priority is optional (<code>1</code>–<code>5</code>).
                   </p>
 
                   <div class="file-upload">
@@ -150,6 +150,9 @@
             <button class="btn btn-primary add-task-btn" onclick="openNewTaskModal()" data-od-id="add-task-btn">
               + Add Task
             </button>
+            <button class="btn btn-secondary priority-sort-btn" onclick="sortTasksByPriority()" data-od-id="sort-priority-btn">
+              Sort by Priority
+            </button>
           </section>
 
           <h2 class="list-name-heading" id="list-name-heading">Task List</h2>
@@ -183,6 +186,15 @@
         <textarea id="modal-text"></textarea>
         <label for="modal-tags">Tags (comma separated)</label>
         <input type="text" id="modal-tags" placeholder="e.g. Design, Urgent">
+        <label for="modal-priority">Priority</label>
+        <select id="modal-priority">
+          <option value="">None</option>
+          <option value="1">1 — Lowest</option>
+          <option value="2">2 — Low</option>
+          <option value="3">3 — Medium</option>
+          <option value="4">4 — High</option>
+          <option value="5">5 — Highest</option>
+        </select>
         <div class="modal-actions">
           <button class="btn btn-primary" onclick="saveModal()">Save</button>
           <button class="btn btn-secondary" onclick="closeModal()">
@@ -199,6 +211,15 @@
         <textarea id="newtask-text" placeholder="Enter task name..."></textarea>
         <label for="newtask-tags">Tags (comma separated)</label>
         <input type="text" id="newtask-tags" placeholder="e.g. Feature, Bug">
+        <label for="newtask-priority">Priority</label>
+        <select id="newtask-priority">
+          <option value="">None</option>
+          <option value="1">1 — Lowest</option>
+          <option value="2">2 — Low</option>
+          <option value="3">3 — Medium</option>
+          <option value="4">4 — High</option>
+          <option value="5">5 — Highest</option>
+        </select>
         <div class="modal-actions">
           <button class="btn btn-primary" onclick="saveNewTask()">Add</button>
           <button class="btn btn-secondary" onclick="closeNewTaskModal()">
