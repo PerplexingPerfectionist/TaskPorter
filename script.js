@@ -10,6 +10,7 @@ const ASSIGNEES_KEY = "taskPorterAssignees";
 const LIST_NAME_KEY = "taskPorterListName";
 let editingId = null;
 let activeTagFilter = "";
+let activeAssigneeFilter = "";
 
 const DEFAULT_TASKS = [
   {
@@ -210,6 +211,7 @@ function renderTasks() {
 
   tasks.forEach((task) => {
     if (activeTagFilter && !taskMatchesTagFilter(task)) return;
+    if (activeAssigneeFilter && !taskMatchesAssigneeFilter(task)) return;
 
     const el = createTaskElement(task);
 
@@ -230,6 +232,7 @@ function renderTasks() {
   document.getElementById("completed-count").textContent = completedCount;
 
   renderTagFilterOptions();
+  renderAssigneeFilterOptions();
 }
 
 function taskMatchesTagFilter(task) {
@@ -276,6 +279,96 @@ function clearTagFilter() {
   const select = document.getElementById("tag-filter");
   if (select) select.value = "";
   renderTasks();
+}
+
+function getAllAssigneeNames() {
+  const unique = new Set();
+  tasks.forEach((task) => {
+    const name = (task.assignee || "").trim();
+    if (name) unique.add(name);
+  });
+  (assignees || []).forEach((name) => {
+    const trimmed = String(name).trim();
+    if (trimmed) unique.add(trimmed);
+  });
+  return [...unique].sort((a, b) => a.localeCompare(b));
+}
+
+function hasUnassignedTasks() {
+  return tasks.some((task) => !(task.assignee || "").trim());
+}
+
+function taskMatchesAssigneeFilter(task) {
+  if (activeAssigneeFilter === "__UNASSIGNED__") {
+    return !(task.assignee || "").trim();
+  }
+  return (task.assignee || "") === activeAssigneeFilter;
+}
+
+function renderAssigneeFilterOptions() {
+  const select = document.getElementById("assignee-filter");
+  if (!select) return;
+
+  const currentValue = select.value;
+  const names = getAllAssigneeNames();
+  const hasUnassigned = hasUnassignedTasks();
+
+  select.innerHTML = '<option value="">All assignees</option>';
+
+  if (hasUnassigned || activeAssigneeFilter === "__UNASSIGNED__") {
+    const option = document.createElement("option");
+    option.value = "__UNASSIGNED__";
+    option.textContent = "Unassigned";
+    select.appendChild(option);
+  }
+
+  names.forEach((name) => {
+    const option = document.createElement("option");
+    option.value = name;
+    option.textContent = name;
+    select.appendChild(option);
+  });
+
+  const validValues = Array.from(select.options).map((opt) => opt.value);
+  if (validValues.includes(activeAssigneeFilter)) {
+    select.value = activeAssigneeFilter;
+  } else if (validValues.includes(currentValue)) {
+    select.value = currentValue;
+    activeAssigneeFilter = currentValue;
+  } else {
+    select.value = "";
+    activeAssigneeFilter = "";
+  }
+}
+
+function applyAssigneeFilter() {
+  const select = document.getElementById("assignee-filter");
+  activeAssigneeFilter = select ? select.value : "";
+  renderTasks();
+}
+
+function clearAssigneeFilter() {
+  activeAssigneeFilter = "";
+  const select = document.getElementById("assignee-filter");
+  if (select) select.value = "";
+  renderTasks();
+}
+
+function resetFilters() {
+  activeTagFilter = "";
+  activeAssigneeFilter = "";
+  const tagSelect = document.getElementById("tag-filter");
+  if (tagSelect) tagSelect.value = "";
+  const assigneeSelect = document.getElementById("assignee-filter");
+  if (assigneeSelect) assigneeSelect.value = "";
+}
+
+function toggleFilters() {
+  const filters = document.getElementById("filters");
+  const toggle = document.getElementById("filters-toggle");
+  if (!filters || !toggle) return;
+  const collapsed = filters.classList.toggle("collapsed");
+  toggle.setAttribute("aria-expanded", String(!collapsed));
 }
 
 function createTaskElement(task) {
@@ -753,6 +846,7 @@ function loadNewFromCSVFile() {
 
     mergeAssigneesFromNames(extractUniqueAssignees(rawText));
     saveTasks();
+    resetFilters();
     renderTasks();
     clearFileSelection();
   });

@@ -153,14 +153,34 @@
             <button class="btn btn-secondary priority-sort-btn" onclick="sortTasksByPriority()" data-od-id="sort-priority-btn">
               Sort by Priority
             </button>
-            <div class="tag-filter">
-              <label for="tag-filter">Filter by tag</label>
-              <select id="tag-filter" onchange="applyTagFilter()">
-                <option value="">All tags</option>
-              </select>
-              <button class="btn btn-secondary tag-filter-reset" onclick="clearTagFilter()">
-                Reset
-              </button>
+            <div class="filters" id="filters">
+              <h2 class="filters-label">
+                <button type="button" class="filters-toggle" id="filters-toggle" aria-expanded="true" aria-controls="filters-body" onclick="toggleFilters()">
+                  Filters
+                  <svg class="filters-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="18 15 12 9 6 15"></polyline>
+                  </svg>
+                </button>
+              </h2>
+              <div class="filters-body" id="filters-body">
+                <div class="filters-body-inner">
+                  <div class="filter-group">
+                    <label for="tag-filter">Tag</label>
+                    <select id="tag-filter" onchange="applyTagFilter()">
+                      <option value="">All tags</option>
+                    </select>
+                  </div>
+                  <div class="filter-group">
+                    <label for="assignee-filter">Assignee</label>
+                    <select id="assignee-filter" onchange="applyAssigneeFilter()">
+                      <option value="">All assignees</option>
+                    </select>
+                  </div>
+                  <button class="btn btn-secondary filter-reset" onclick="resetFilters()">
+                    Reset
+                  </button>
+                </div>
+              </div>
             </div>
           </section>
 
